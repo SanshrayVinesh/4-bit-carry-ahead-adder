@@ -1,0 +1,143 @@
+* 5-bit CLA MAX FREQ TEST - MANUAL TCYCLE TUNING
+.include "TSMC_180nm.txt"
+.param LAMBDA=0.09u Wn=10*LAMBDA L=2*LAMBDA Wp=2*Wn
+.global gnd vdd .option scale=0.09u
+
+* === TUNABLE CLOCK PERIOD (EDIT THIS LINE) ===
+.param Tcycle=0.432n
+
+VDD vdd 0 DC 1.8
+VCLK clk 0 PULSE(0 1.8 0n 50p 50p {0.5*Tcycle} {Tcycle})
+
+* === ALL INPUTS FOLLOW CLOCK (1->0 every cycle) ===
+.param Tsu=0.1n
+Va0 a0 0 PULSE(1.8 0 0n 100p 100p {Tcycle-Tsu} {2*Tcycle})
+Va1 a1 0 PULSE(1.8 0 0n 100p 100p {Tcycle-Tsu} {2*Tcycle})
+Va2 a2 0 PULSE(1.8 0 0n 100p 100p {Tcycle-Tsu} {2*Tcycle})
+Va3 a3 0 PULSE(1.8 0 0n 100p 100p {Tcycle-Tsu} {2*Tcycle})
+Va4 a4 0 PULSE(1.8 0 0n 100p 100p {Tcycle-Tsu} {2*Tcycle})
+
+Vb0 b0 0 PULSE(1.8 0 0n 100p 100p {Tcycle-Tsu} {2*Tcycle})
+Vb1 b1 0 PULSE(1.8 0 0n 100p 100p {Tcycle-Tsu} {2*Tcycle})
+Vb2 b2 0 PULSE(1.8 0 0n 100p 100p {Tcycle-Tsu} {2*Tcycle})
+Vb3 b3 0 PULSE(1.8 0 0n 100p 100p {Tcycle-Tsu} {2*Tcycle})
+Vb4 b4 0 PULSE(1.8 0 0n 100p 100p {Tcycle-Tsu} {2*Tcycle})
+
+* === BASIC GATES ===
+.subckt inverter_gate in out vdd gnd
+MP out in vdd vdd CMOSP W={Wp} L={L}
+MN out in gnd gnd CMOSN W={Wn} L={L}
+.ends
+
+.subckt nand_gate in1 in2 out vdd gnd
+MP1 out in1 vdd vdd CMOSP W={Wp} L={L}
+MP2 out in2 vdd vdd CMOSP W={Wp} L={L}
+MN1 out in1 n1 gnd CMOSN W={Wn} L={L}
+MN2 n1 in2 gnd gnd CMOSN W={Wn} L={L}
+.ends
+
+.subckt nor_gate in1 in2 out vdd gnd
+MP1 n1 in1 vdd vdd CMOSP W={Wp} L={L}
+MP2 out in2 n1 vdd CMOSP W={Wp} L={L}
+MN1 out in1 gnd gnd CMOSN W={Wn} L={L}
+MN2 out in2 gnd gnd CMOSN W={Wn} L={L}
+.ends
+
+.subckt or_gate in1 in2 out vdd gnd
+Xn1 in1 in2 nor_out vdd gnd nor_gate
+Xinv nor_out out vdd gnd inverter_gate
+.ends
+
+.subckt and_gate in1 in2 out vdd gnd
+Xn2 in1 in2 nand_out vdd gnd nand_gate
+Xinv2 nand_out out vdd gnd inverter_gate
+.ends
+
+.subckt xor_gate in1 in2 out vdd gnd
+Xinv1 in1 in1inv vdd gnd inverter_gate
+Xinv2 in2 in2inv vdd gnd inverter_gate
+MP1 out in2 in1 vdd CMOSP W={Wp} L={L}
+MN1 out in2 in1inv gnd CMOSN W={Wn} L={L}
+MP2 out in1 in2 vdd CMOSP W={Wp} L={L}
+MN2 out in1inv in2inv gnd CMOSN W={Wn} L={L}
+.ends
+
+.subckt dff D CLK Q vdd gnd
+Xdinv D Dbar vdd gnd inverter_gate
+Xcinv CLK CLKbar vdd gnd inverter_gate
+XU1 D CLKbar o1 vdd gnd nand_gate
+XD1 Dbar CLKbar o2 vdd gnd nand_gate
+XU2 o1 q1bar q1 vdd gnd nand_gate
+XD2 o2 q1 q1bar vdd gnd nand_gate
+XU3 q1 CLK o3 vdd gnd nand_gate
+XD3 q1bar CLK o4 vdd gnd nand_gate
+XU4 o3 Qbar Q vdd gnd nand_gate
+XD4 o4 Q Qbar vdd gnd nand_gate
+.ends
+
+* === COMPLETE 5-BIT CLA + OUTPUT DFFS ===
+Xg0 a0 b0 g0_inv vdd gnd nand_gate
+Xp0 a0 b0 p0_inv vdd gnd nor_gate
+Xx0 a0 b0 s0_mid vdd gnd xor_gate
+Xx00 s0_mid 0 s0 vdd gnd xor_gate
+Xc0inv 0 c0_inv vdd gnd inverter_gate
+Xor0 p0_inv c0_inv c0p0 vdd gnd or_gate
+Xc1 g0_inv c0p0 c1 vdd gnd nand_gate
+
+Xg1 a1 b1 g1_inv vdd gnd nand_gate
+Xp1 a1 b1 p1_inv vdd gnd nor_gate
+Xx1 a1 b1 s1_mid vdd gnd xor_gate
+Xx11 s1_mid c1 s1 vdd gnd xor_gate
+Xnor10 p1_inv p0_inv p01 vdd gnd nor_gate
+Xand10 p01 c0 t10 vdd gnd and_gate
+Xor11 g0_inv p1_inv t11 vdd gnd or_gate
+Xnand11 t11 g1_inv t12 vdd gnd nand_gate
+Xc2 t12 t10 c2 vdd gnd or_gate
+
+Xg2 a2 b2 g2_inv vdd gnd nand_gate
+Xp2 a2 b2 p2_inv vdd gnd nor_gate
+Xx2 a2 b2 s2_mid vdd gnd xor_gate
+Xx22 s2_mid c2 s2 vdd gnd xor_gate
+Xnor21 p2_inv p1_inv p12 vdd gnd nor_gate
+Xand21 p12 c1 t21 vdd gnd and_gate
+Xor22 g1_inv p2_inv t22 vdd gnd or_gate
+Xnand22 t22 g2_inv t23 vdd gnd nand_gate
+Xc3 t23 t21 c3 vdd gnd or_gate
+
+Xg3 a3 b3 g3_inv vdd gnd nand_gate
+Xp3 a3 b3 p3_inv vdd gnd nor_gate
+Xx3 a3 b3 s3_mid vdd gnd xor_gate
+Xx33 s3_mid c3 s3 vdd gnd xor_gate
+Xnor32 p3_inv p2_inv p23 vdd gnd nor_gate
+Xand32 p23 c2 t32 vdd gnd and_gate
+Xor33 g2_inv p3_inv t33 vdd gnd or_gate
+Xnand33 t33 g3_inv t34 vdd gnd nand_gate
+Xc4 t34 t32 c4 vdd gnd or_gate
+
+Xg4 a4 b4 g4_inv vdd gnd nand_gate
+Xp4 a4 b4 p4_inv vdd gnd nor_gate
+Xx4 a4 b4 s4_mid vdd gnd xor_gate
+Xx44 s4_mid c4 s4 vdd gnd xor_gate
+Xnor43 p4_inv p3_inv p34 vdd gnd nor_gate
+Xand43 p34 c3 t43 vdd gnd and_gate
+Xor44 g3_inv p4_inv t44 vdd gnd or_gate
+Xnand44 t44 g4_inv t45 vdd gnd nand_gate
+Xc5 t45 t43 c5 vdd gnd or_gate
+
+* OUTPUT FLIP-FLOPS
+Xoutff0 s0 clk o0 vdd gnd dff
+Xoutff1 s1 clk o1 vdd gnd dff
+Xoutff2 s2 clk o2 vdd gnd dff
+Xoutff3 s3 clk o3 vdd gnd dff
+Xoutff4 s4 clk o4 vdd gnd dff
+Xoutff5 c5 clk o5 vdd gnd dff
+
+.tran 0.05n 25n
+
+.control
+run
+set plotwidth=2
+plot v(clk) v(a4)+2 v(b4)+4 v(s4)+6 v(o4)+8 v(o5)+10 title "CRITICAL PATH: CLK→a4/b4→s4→o4/o5"
+plot v(o0)+2 v(o1)+4 v(o2)+6 v(o3)+8 v(o4)+10 v(o5)+12 title "OUTPUT REGISTERS"
+.endc
+.end

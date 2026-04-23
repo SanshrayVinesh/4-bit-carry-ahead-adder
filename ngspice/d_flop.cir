@@ -1,0 +1,59 @@
+* D Flip-Flop SPICE - tccq/tpcq measurements
+.include "TSMC_180nm.txt"
+.param LAMBDA=0.09u
+.param Wn=10*LAMBDA
+.param L=2*LAMBDA
+.param Wp=2*Wn
+.global gnd VDD
+.option scale=0.09u
+
+* Power supply
+VDD VDD gnd DC 1.8
+
+* DFF INPUT PATTERNS for tccq/tpcq (Data stable before/after CLK edge)
+VD D gnd PWL(0n 0 2n 0 2.1n 1.8 18n 1.8 18.1n 0 50n 0)    ; D stable around CLK edges
+VCLK clk gnd PWL(0n 0 5n 0 5.1n 1.8 10n 1.8 10.1n 0 15n 0 15.1n 1.8 20n 1.8 20.1n 0 50n 0)  ; Multiple CLK edges
+
+* D Flip-Flop using NAND2 subcircuit
+XDinv D D Dbar VDD gnd NAND2
+XCinv clk clk cbar VDD gnd NAND2
+
+XU1 D cbar o1 VDD gnd NAND2
+XD1 Dbar cbar o2 VDD gnd NAND2
+XU2 o1 Q1bar Q1 VDD gnd NAND2
+XD2 o2 Q1 Q1bar VDD gnd NAND2
+
+XU3 Q1 clk o3 VDD gnd NAND2
+XD3 Q1bar clk o4 VDD gnd NAND2
+XU4 o3 Q2bar Q2 VDD gnd NAND2
+XD4 o4 Q2 Q2bar VDD gnd NAND2
+
+* DFF DELAY MEASUREMENTS (Clock-to-Q)
+.tran 1p 50n
+
+* tpcq: Clock-to-Q propagation delay (50% points, max path)
+.measure tran tpcq_max TRIG v(clk) VAL=0.9 RISE=1 TARG v(Q2) VAL=0.9 RISE=1
+.measure tran tpcq_min TRIG v(clk) VAL=0.9 RISE=2 TARG v(Q2) VAL=0.9 RISE=2
+
+* tccq: Clock contamination delay (10%-90%, min path)  
+.measure tran tccq_max TRIG v(clk) VAL=0.9 RISE=1 TARG v(Q2) VAL=1.62 FALL=1
+.measure tran tccq_min TRIG v(clk) VAL=0.9 RISE=2 TARG v(Q2) VAL=0.18 RISE=2
+
+.control
+run
+plot V(D)+2 V(clk) V(Q2)+4
+.endc
+
+.subckt NAND2 A B OUT VDD gnd
+.param LAMBDA=0.09u
+.param Wn=10*LAMBDA
+.param L=2*LAMBDA
+.param Wp=2*Wn
+
+MN_A OUT A AB gnd CMOSN W={2*Wn} L={L}
+MN_B AB B gnd gnd CMOSN W={2*Wn} L={L}
+MP_A OUT A VDD VDD CMOSP W={Wp} L={L}
+MP_B OUT B VDD VDD CMOSP W={Wp} L={L}
+.ends NAND2
+
+.end

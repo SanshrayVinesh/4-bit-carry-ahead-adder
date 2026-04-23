@@ -1,0 +1,31 @@
+.include "TSMC_180nm.txt"
+.param LAMBDA=0.09u
+.param Wn=10*LAMBDA
+.param L=2*LAMBDA
+.param Wp=2*Wn
+.global gnd
+
+VDS VDD gnd 1.8
+VA A gnd PULSE(0 1.8 0ns 1ps 1ps 10ns 20ns)
+VB B gnd PULSE(0 1.8 0ns 1ps 1ps 5ns 10ns)
+
+MN_A OUT A gnd gnd CMOSN W={Wn} L={L}
+MN_B OUT B gnd gnd CMOSN W={Wn} L={L}
+MP_A int A VDD VDD CMOSP W={2*Wp} L={L}
+MP_B OUT B int VDD CMOSP W={2*Wp} L={L}
+
+MNinv OUTfin OUT gnd gnd CMOSN W={Wn} L={L}
+MPinv OUTfin OUT VDD VDD CMOSP W={Wp} L={L}
+
+.tran 1p 30n
+
+.meas tran t_pdHL TRIG V(A) VAL='0.9' FALL=1 TARG V(OUTfin) VAL='0.9' FALL=1
+.meas tran t_pdLH TRIG V(A) VAL='0.9' RISE=1 TARG V(OUTfin) VAL='0.9' RISE=1
+
+.control
+run
+set xbrushwidth=2
+plot V(A) V(B)+2 V(OUTfin)+4
+
+.endc
+.end

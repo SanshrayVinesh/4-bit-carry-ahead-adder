@@ -1,0 +1,125 @@
+.include "TSMC_180nm.txt"
+.param LAMBDA=0.09u
+.param Wn=10*LAMBDA
+.param L=2*LAMBDA
+.param Wp=2*Wn
+.global gnd
+
+VDD VDD gnd 1.8
+
+; Input pulses for bits a0 to a4 and b0 to b4
+VA0 a0 gnd PULSE(0 1.8 0ns 1ps 1ps 30ns 60ns)
+VB0 b0 gnd PULSE(0 1.8 0ns 1ps 1ps 15ns 30ns)
+
+VA1 a1 gnd PULSE(0 1.8 5ns 1ps 1ps 30ns 60ns)
+VB1 b1 gnd PULSE(0 1.8 15ns 1ps 1ps 30ns 60ns)
+
+VA2 a2 gnd PULSE(0 1.8 10ns 1ps 1ps 30ns 60ns)
+VB2 b2 gnd PULSE(0 1.8 20ns 1ps 1ps 30ns 60ns)
+
+VA3 a3 gnd PULSE(0 1.8 15ns 1ps 1ps 30ns 60ns)
+VB3 b3 gnd PULSE(0 1.8 30ns 1ps 1ps 30ns 60ns)
+
+VA4 a4 gnd PULSE(0 1.8 20ns 1ps 1ps 30ns 60ns)
+VB4 b4 gnd PULSE(0 1.8 40ns 1ps 1ps 30ns 60ns)
+
+; Generate propagate signals p_i (XOR)
+Xxor0 p0 a0 b0 VDD gnd XOR
+Xxor1 p1 a1 b1 VDD gnd XOR
+Xxor2 p2 a2 b2 VDD gnd XOR
+Xxor3 p3 a3 b3 VDD gnd XOR
+Xxor4 p4 a4 b4 VDD gnd XOR
+
+; Generate generate signals g_i (AND)
+Xand0 g0 a0 b0 VDD gnd AND2
+Xand1 g1 a1 b1 VDD gnd AND2
+Xand2 g2 a2 b2 VDD gnd AND2
+Xand3 g3 a3 b3 VDD gnd AND2
+Xand4 g4 a4 b4 VDD gnd AND2
+
+; Carry and sum logic
+
+; Carry 1 c1 = g0
+Vsig_c1 c1 gnd DC 0 ; define node c1 with 0V DC source (acts as ground reference for carry start)
+
+; Carry 2 : c2 = g1 + p1 * c1
+Xand_p1_c1 and1_out p1 c1 VDD gnd AND2
+Xor_c2 c2 g1 and1_out VDD gnd OR2
+
+; Carry 3 : c3 = g2 + p2 * c2
+Xand_p2_c2 and2_out p2 c2 VDD gnd AND2
+Xor_c3 c3 g2 and2_out VDD gnd OR2
+
+; Carry 4 : c4 = g3 + p3 * c3
+Xand_p3_c3 and3_out p3 c3 VDD gnd AND2
+Xor_c4 c4 g3 and3_out VDD gnd OR2
+
+; Carry 5 : c5 = g4 + p4 * c4
+Xand_p4_c4 and4_out p4 c4 VDD gnd AND2
+Xor_c5 c5 g4 and4_out VDD gnd OR2
+
+; Sum bits s0 to s4
+; s0 = p0 (direct output)
+Vsig_s0 s0 gnd DC 0 ; node s0 defined for output
+
+Xxor_s1 s1 p1 c1 VDD gnd XOR
+Xxor_s2 s2 p2 c2 VDD gnd XOR
+Xxor_s3 s3 p3 c3 VDD gnd XOR
+Xxor_s4 s4 p4 c4 VDD gnd XOR
+
+; Subcircuits
+
+.subckt NAND2 A B OUT VDD gnd
+.param LAMBDA=0.09u
+.param Wn=10*LAMBDA
+.param L=2*LAMBDA
+.param Wp=2*Wn
+MN_A OUT A AB gnd CMOSN W={2*Wn} L={L}
+MN_B AB B gnd gnd CMOSN W={2*Wn} L={L}
+MP_A OUT A VDD VDD CMOSP W={Wp} L={L}
+MP_B OUT B VDD VDD CMOSP W={Wp} L={L}
+.ends NAND2
+
+.subckt XOR A B OUT VDD gnd
+MNinvA Abar A gnd gnd CMOSN W={Wn} L={L}
+MPinvA Abar A VDD VDD CMOSP W={Wp} L={L}
+MNinvB Bbar B gnd gnd CMOSN W={Wn} L={L}
+MPinvB Bbar B VDD VDD CMOSP W={Wp} L={L}
+MN1 int1 B gnd gnd CMOSN W={2*Wn} L={L}
+MN2 int2 Bbar gnd gnd CMOSN W={2*Wn} L={L}
+MN3 OUT A int1 gnd CMOSN W={2*Wn} L={L}
+MN4 OUT Abar int2 gnd CMOSN W={2*Wn} L={L}
+MP1 int3 A VDD VDD CMOSP W={2*Wp} L={L}
+MP2 int4 Abar VDD VDD CMOSP W={2*Wp} L={L}
+MP3 OUT Bbar int3 VDD CMOSP W={2*Wp} L={L}
+MP4 OUT B int4 VDD CMOSP W={2*Wp} L={L}
+.ends XOR
+
+.subckt INV IN OUT VDD gnd
+.param LAMBDA=0.09u
+.param Wn=10*LAMBDA
+.param L=2*LAMBDA
+.param Wp=2*Wn
+MN_INV OUT IN gnd gnd CMOSN W={Wn} L={L}
+MP_INV OUT IN VDD VDD CMOSP W={Wp} L={L}
+.ends INV
+
+.subckt AND2 A B OUT VDD gnd
+XNAND OUT_n A B VDD gnd NAND2
+XINV OUT OUT_n VDD gnd INV
+.ends AND2
+
+.subckt OR2 A B OUT VDD gnd
+XINV1 A_n A VDD gnd INV
+XINV2 B_n B VDD gnd INV
+XNAND OUT A_n B_n VDD gnd NAND2
+.ends OR2
+
+.tran 1p 100n
+
+.control
+run
+set xbrushwidth=2
+plot V(s0) V(s1) V(s2) V(s3) V(s4) V(c5)
+.endc
+.end

@@ -1,0 +1,39 @@
+* SPICE3 file created from nand.ext - technology: scmos
+.include "TSMC_180nm.txt"
+.param LAMBDA=0.09u
+.param Wn=10*LAMBDA
+.param L=2*LAMBDA
+.param Wp=2*Wn
+.global gnd
+.option scale=0.09u
+* Define power supplies
+VDD vdd 0 DC 1.8
+
+VA a 0 PULSE(0 1.8 0 1n 1n 5n 10n)
+VB b 0 PULSE(0 1.8 2n 1n 1n 10n 20n)
+
+M1000 a_n2_3# b a_n2_n29# gnd CMOSN w=20 l=2
++  ad=100 pd=50 as=120 ps=52
+M1001 vdd b a_n2_3# w_n15_n3# CMOSP w=20 l=2
++  ad=300 pd=150 as=120 ps=52
+M1002 a_n2_3# a vdd w_n15_n3# CMOSP w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1003 out a_n2_3# vdd w_24_n3# CMOSP w=20 l=2
++  ad=100 pd=50 as=0 ps=0
+M1004 out a_n2_3# gnd gnd CMOSN w=20 l=2
++  ad=100 pd=50 as=200 ps=100
+M1005 a_n2_n29# a gnd gnd CMOSN w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+C0 w_n15_n3# gnd 1.03fF
+
+* Simulation control
+.tran 0.1n 50n
+.measure tran delay_AB TRIG v(B) VAL=0.9 RISE=1 TARG v(OUT) VAL=0.9 RISE=1
+
+* Output probes
+.control
+run
+plot v(a) v(b) v(out)
+.endc
+
+.end

@@ -1,0 +1,48 @@
+* SPICE3 file created from xor.ext - technology: scmos
+.include "TSMC_180nm.txt"
+.param LAMBDA=0.09u
+.param Wn=10*LAMBDA
+.param L=2*LAMBDA
+.param Wp=2*Wn
+.global gnd vdd
+.option scale=0.09u
+
+* Power supplies
+VDD vdd 0 DC 1.8
+
+* FIXED PWL INPUT PATTERNS (same as NAND/NOR)
+VA a 0 PWL(0n 0 2n 0 2.1n 1.8 7n 1.8 7.1n 0 9n 0 9.1n 1.8 14n 1.8 14.1n 0 50n 0)
+VB b 0 PWL(0n 0 5n 0 5.1n 1.8 12n 1.8 12.1n 0 17n 0 17.1n 1.8 22n 1.8 22.1n 0 50n 0)
+
+* XOR transistors (your circuit)
+M1000 vdd b a_n15_90# w_11_84# CMOSP w=20 l=2 ad=400 pd=200 as=100 ps=50
+M1001 a_n10_n29# a_n15_90# out gnd CMOSN w=20 l=2 ad=340 pd=154 as=140 ps=54
+M1002 a_15_3# a_n15_56# out w_n16_n3# CMOSP w=20 l=2 ad=120 pd=52 as=140 ps=54
+M1003 vdd a a_n15_56# w_11_50# CMOSP w=20 l=2 ad=0 pd=0 as=100 ps=50
+M1004 gnd b a_n15_90# gnd CMOSN w=20 l=2 ad=320 pd=152 as=100 ps=50
+M1005 out a_n15_90# a_n3_3# w_n16_n3# CMOSP w=20 l=2 ad=0 pd=0 as=140 ps=54
+M1006 a_n3_3# a vdd w_n16_n3# CMOSP w=20 l=2 ad=0 pd=0 as=0 ps=0
+M1007 vdd b a_15_3# w_n16_n3# CMOSP w=20 l=2 ad=0 pd=0 as=0 ps=0
+M1008 gnd a a_n15_56# gnd CMOSN w=20 l=2 ad=0 pd=0 as=100 ps=50
+M1009 out a a_n10_n29# gnd CMOSN w=20 l=2 ad=0 pd=0 as=0 ps=0
+M1010 gnd a_n15_56# a_n10_n29# gnd CMOSN w=20 l=2 ad=0 pd=0 as=0 ps=0
+M1011 a_n10_n29# b gnd gnd CMOSN w=20 l=2 ad=0 pd=0 as=0 ps=0
+
+* Parasitics
+C0 vdd b 1.09fF
+C1 a gnd 1.76fF
+C2 gnd gnd 1.04fF
+C3 w_n16_n3# gnd 1.61fF
+
+* Simulation control - SAME MEASURES
+.tran 0.1n 50n
+.measure tran tpdHL_min TRIG v(a) VAL=0.9 RISE=1 TARG v(out) VAL=0.9 FALL=1
+.measure tran tpdLH_min TRIG v(a) VAL=0.9 FALL=1 TARG v(out) VAL=0.9 RISE=1
+
+* Output probes
+.control
+run
+plot v(a) v(b)+2 v(out)+4
+.endc
+
+.end

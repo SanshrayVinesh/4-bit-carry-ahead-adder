@@ -1,0 +1,35 @@
+* SPICE3 file created from nor.ext - technology: scmos
+.include "TSMC_180nm.txt"
+.param LAMBDA=0.09u
+.param Wn=10*LAMBDA
+.param L=2*LAMBDA
+.param Wp=2*Wn
+.global gnd vdd gnd
+.option scale=0.09u
+
+* Power supplies
+VDD vdd 0 DC 1.8
+
+* FIXED PWL INPUT PATTERNS - STRICTLY INCREASING TIMES
+VA a 0 PWL(0n 0 2n 0 2.1n 1.8 7n 1.8 7.1n 0 9n 0 9.1n 1.8 14n 1.8 14.1n 0 50n 0)
+VB b 0 PWL(0n 0 5n 0 5.1n 1.8 12n 1.8 12.1n 0 17n 0 17.1n 1.8 22n 1.8 22.1n 0 50n 0)
+
+* NOR transistors (your simplified circuit)
+M1000 gnd b out gnd CMOSN w=20 l=2 ad=200 pd=100 as=120 ps=52
+M1001 out b a_n2_3# w_n15_n3# CMOSP w=20 l=2 ad=100 pd=50 as=120 ps=52
+M1002 a_n2_3# a vdd w_n15_n3# CMOSP w=20 l=2 ad=0 pd=0 as=100 ps=50
+M1003 out a gnd gnd CMOSN w=20 l=2 ad=0 pd=0 as=0 ps=0
+
+* Parasitics
+C0 w_n15_n3# gnd 1.03fF
+
+.tran 0.1n 50n
+.measure tran tpdHL_min TRIG v(a) VAL=0.9 RISE=1 TARG v(out) VAL=0.9 FALL=1
+.measure tran tpdLH_min TRIG v(a) VAL=0.9 FALL=1 TARG v(out) VAL=0.9 RISE=1
+
+.control
+run
+plot v(a) v(b)+2 v(out)+4
+.endc
+
+.end

@@ -1,0 +1,85 @@
+* SPICE3 D Flip-Flop from MAGIC - tccq/tpcq measurements
+.include "TSMC_180nm.txt"
+.param LAMBDA=0.09u
+.param Wn=10*LAMBDA
+.param L=2*LAMBDA
+.param Wp=2*Wn
+.global gnd vdd
+.option scale=0.09u
+
+.param TH_D = 0.9051n ; time when D falls (you will sweep this)
+
+* SUPPLIES
+VDD VDD gnd 1.8
+
+* INPUT DATA: D high from 0 to TH_D, then low
+VD D gnd PULSE(0 1.8 0n 1p 1p {TH_D} 12n)
+
+* CLOCK: rises at 1 ns
+VCLK clk gnd PULSE(0 1.8 1n 1p 1p 10n 20n)
+
+* All 36 transistors from MAGIC extraction (q2 is output)
+M1000 d_ d gnd gnd CMOSN w=10 l=2 ad=50 pd=30 as=920 ps=464
+M1001 a_117_n35# clk_ gnd gnd CMOSN w=20 l=2 ad=120 pd=52 as=0 ps=0
+M1002 o2 clk_ vdd w_79_n48# CMOSP w=20 l=2 ad=120 pd=52 as=1840 ps=904
+M1003 vdd d o1 w_79_0# CMOSP w=20 l=2 ad=0 pd=0 as=120 ps=52
+M1004 q1 o1 vdd w_163_0# CMOSP w=20 l=2 ad=120 pd=52 as=0 ps=0
+M1005 a_365_13# q2_ q2 gnd CMOSN w=20 l=2 ad=120 pd=52 as=100 ps=50
+M1006 q2 q2_ vdd w_327_0# CMOSP w=20 l=2 ad=120 pd=52 as=0 ps=0
+M1007 clk_ clk vdd w_27_n71# CMOSP w=20 l=2 ad=100 pd=50 as=0 ps=0
+M1008 a_201_13# o1 q1 gnd CMOSN w=20 l=2 ad=120 pd=52 as=100 ps=50
+M1009 a_287_13# clk o3 gnd CMOSN w=20 l=2 ad=120 pd=52 as=100 ps=50
+M1010 q2_ q2 a_365_n35# gnd CMOSN w=20 l=2 ad=100 pd=50 as=120 ps=52
+M1011 q1_ o2 a_201_n35# gnd CMOSN w=20 l=2 ad=100 pd=50 as=120 ps=52
+M1012 vdd q2 q2_ w_327_n48# CMOSP w=20 l=2 ad=0 pd=0 as=120 ps=52
+M1013 a_117_13# clk_ o1 gnd CMOSN w=20 l=2 ad=120 pd=52 as=100 ps=50
+M1014 o3 clk vdd w_249_0# CMOSP w=20 l=2 ad=120 pd=52 as=0 ps=0
+M1015 vdd o2 q1_ w_163_n48# CMOSP w=20 l=2 ad=0 pd=0 as=120 ps=52
+M1016 o4 q1_ a_287_n35# gnd CMOSN w=20 l=2 ad=100 pd=50 as=120 ps=52
+M1017 vdd q1_ o4 w_249_n48# CMOSP w=20 l=2 ad=0 pd=0 as=120 ps=52
+M1018 o1 clk_ vdd w_79_0# CMOSP w=20 l=2 ad=0 pd=0 as=0 ps=0
+M1019 a_365_n35# o4 gnd gnd CMOSN w=20 l=2 ad=0 pd=0 as=0 ps=0
+M1020 a_201_n35# q1 gnd gnd CMOSN w=20 l=2 ad=0 pd=0 as=0 ps=0
+M1021 q2_ o4 vdd w_327_n48# CMOSP w=20 l=2 ad=0 pd=0 as=0 ps=0
+M1022 vdd q1_ q1 w_163_0# CMOSP w=20 l=2 ad=0 pd=0 as=0 ps=0
+M1023 gnd o3 a_365_13# gnd CMOSN w=20 l=2 ad=0 pd=0 as=0 ps=0
+M1024 clk_ clk gnd gnd CMOSN w=10 l=2 ad=50 pd=30 as=0 ps=0
+M1025 q1_ q1 vdd w_163_n48# CMOSP w=20 l=2 ad=0 pd=0 as=0 ps=0
+M1026 a_287_n35# clk gnd gnd CMOSN w=20 l=2 ad=0 pd=0 as=0 ps=0
+M1027 vdd d_ o2 w_79_n48# CMOSP w=20 l=2 ad=0 pd=0 as=0 ps=0
+M1028 o2 d_ a_117_n35# gnd CMOSN w=20 l=2 ad=100 pd=50 as=0 ps=0
+M1029 d_ d vdd w_27_23# CMOSP w=20 l=2 ad=100 pd=50 as=0 ps=0
+M1030 vdd o3 q2 w_327_0# CMOSP w=20 l=2 ad=0 pd=0 as=0 ps=0
+M1031 o4 clk vdd w_249_n48# CMOSP w=20 l=2 ad=0 pd=0 as=0 ps=0
+M1032 gnd q1_ a_201_13# gnd CMOSN w=20 l=2 ad=0 pd=0 as=0 ps=0
+M1033 gnd q1 a_287_13# gnd CMOSN w=20 l=2 ad=0 pd=0 as=0 ps=0
+M1034 gnd d a_117_13# gnd CMOSN w=20 l=2 ad=0 pd=0 as=0 ps=0
+M1035 vdd q1 o3 w_249_0# CMOSP w=20 l=2 ad=0 pd=0 as=0 ps=0
+
+* 14 Parasitics
+C0 vdd d 1.09fF
+C1 vdd gnd 6.68fF
+C2 vdd clk 3.28fF
+C3 vdd q1 1.09fF
+C4 q1 gnd 2.33fF
+C5 q1_ gnd 1.64fF
+C6 vdd gnd 9.82fF
+C7 w_327_n48# gnd 1.03fF
+C8 w_249_n48# gnd 1.03fF
+C9 w_163_n48# gnd 1.03fF
+C10 w_79_n48# gnd 1.03fF
+C11 w_327_0# gnd 1.03fF
+C12 w_249_0# gnd 1.03fF
+C13 w_163_0# gnd 1.03fF
+
+* DFF TIMING MEASUREMENTS (q2 = output)
+.tran 0.1n 80n
+.measure tran tpcq_max TRIG v(clk) VAL=0.9 RISE=2 TARG v(q2) VAL=0.9 RISE=1
+.measure tran tccq_max TRIG v(clk) VAL=0.9 RISE=2 TARG v(q2) VAL=1.62 FALL=1
+
+.control
+run
+plot v(q2)+4 v(clk) v(d)+2
+.endc
+
+.end

@@ -1,0 +1,133 @@
+magic
+tech scmos
+timestamp 1763612347
+<< nwell >>
+rect 561 55 611 87
+rect 570 -15 603 17
+<< ntransistor >>
+rect 572 29 574 49
+rect 581 29 583 49
+rect 590 29 592 49
+rect 598 29 600 49
+rect 581 -41 583 -21
+rect 590 -41 592 -21
+<< ptransistor >>
+rect 572 61 574 81
+rect 581 61 583 81
+rect 590 61 592 81
+rect 598 61 600 81
+rect 581 -9 583 11
+rect 590 -9 592 11
+<< ndiffusion >>
+rect 571 29 572 49
+rect 574 29 575 49
+rect 580 29 581 49
+rect 583 29 584 49
+rect 589 29 590 49
+rect 592 29 593 49
+rect 597 29 598 49
+rect 600 29 601 49
+rect 580 -41 581 -21
+rect 583 -41 584 -21
+rect 589 -41 590 -21
+rect 592 -41 593 -21
+<< pdiffusion >>
+rect 571 61 572 81
+rect 574 61 575 81
+rect 580 61 581 81
+rect 583 61 584 81
+rect 589 61 590 81
+rect 592 61 593 81
+rect 597 61 598 81
+rect 600 61 601 81
+rect 580 -9 581 11
+rect 583 -9 584 11
+rect 589 -9 590 11
+rect 592 -9 593 11
+<< ndcontact >>
+rect 567 29 571 49
+rect 584 29 589 49
+rect 593 29 597 49
+rect 601 29 605 49
+rect 576 -41 580 -21
+rect 584 -41 589 -21
+rect 593 -41 597 -21
+<< pdcontact >>
+rect 567 61 571 81
+rect 575 61 580 81
+rect 593 61 597 81
+rect 601 61 605 81
+rect 576 -9 580 11
+rect 584 -9 589 11
+rect 593 -9 597 11
+<< polysilicon >>
+rect 572 81 574 93
+rect 581 81 583 93
+rect 590 81 592 93
+rect 598 81 600 93
+rect 572 49 574 61
+rect 581 49 583 61
+rect 590 49 592 61
+rect 598 49 600 61
+rect 572 26 574 29
+rect 581 11 583 29
+rect 590 11 592 29
+rect 598 26 600 29
+rect 581 -21 583 -9
+rect 590 -21 592 -9
+rect 581 -44 583 -41
+rect 590 -44 592 -41
+<< polycontact >>
+rect 571 93 575 97
+rect 580 93 584 97
+rect 589 93 593 97
+rect 597 93 601 97
+<< metal1 >>
+rect 567 84 623 87
+rect 567 81 571 84
+rect 601 81 605 84
+rect 567 52 605 55
+rect 567 49 571 52
+rect 584 49 589 52
+rect 601 49 605 52
+rect 593 26 597 29
+rect 593 23 608 26
+rect 617 19 620 84
+rect 576 16 620 19
+rect 576 11 580 16
+rect 593 -15 597 -9
+rect 584 -18 623 -15
+rect 584 -21 589 -18
+rect 576 -44 580 -41
+rect 593 -44 597 -41
+rect 576 -47 608 -44
+<< m2contact >>
+rect 608 22 613 27
+rect 623 83 628 88
+rect 608 -48 613 -43
+<< pdm12contact >>
+rect 584 61 589 81
+<< ndm12contact >>
+rect 575 29 580 49
+<< metal2 >>
+rect 628 84 632 87
+rect 584 57 589 61
+rect 575 54 623 57
+rect 575 49 580 54
+rect 613 23 624 26
+rect 617 -44 620 23
+rect 613 -47 620 -44
+<< m3contact >>
+rect 624 22 629 27
+<< metal3 >>
+rect 629 23 633 26
+<< labels >>
+rlabel metal3 629 23 633 26 7 gnd
+rlabel metal2 620 54 623 57 1 xor
+rlabel polycontact 571 93 575 97 5 a
+rlabel polycontact 580 93 584 97 5 b_
+rlabel polycontact 589 93 593 97 5 a_
+rlabel polycontact 597 93 601 97 5 b
+rlabel metal2 628 84 632 87 7 vdd
+rlabel metal1 620 -18 623 -15 1 anda
+<< end >>

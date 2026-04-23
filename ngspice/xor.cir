@@ -1,0 +1,36 @@
+.include "TSMC_180nm.txt"
+.param LAMBDA=0.09u
+.param Wn=10*LAMBDA
+.param L=2*LAMBDA
+.param Wp=2*Wn
+.global gnd
+VDS VDD gnd 1.8
+VA A gnd PULSE(0 1.8 0ns 1ps 1ps 5ns 10ns)
+VB B gnd PULSE(0 1.8 0ns 1ps 1ps 10ns 20ns)
+
+MNinvA Abar A gnd gnd CMOSN W={Wn} L={L} 
+MPinvA Abar A VDD VDD CMOSP W={Wp} L={L} 
+
+MNinvB Bbar B gnd gnd CMOSN W={Wn} L={L} 
+MPinvB Bbar B VDD VDD CMOSP W={Wp} L={L} 
+
+MN1 int1 B gnd gnd CMOSN W={2*Wn} L={L} 
+MN2 int2 Bbar gnd gnd CMOSN W={2*Wn} L={L} 
+MN3 OUT A int1 gnd CMOSN W={2*Wn} L={L} 
+MN4 OUT Abar int2 gnd CMOSN W={2*Wn} L={L} 
+
+MP1 int3 A VDD VDD CMOSP W={2*Wp} L={L} 
+MP2 int4 Abar VDD VDD CMOSP W={2*Wp} L={L} 
+MP3 OUT Bbar int3 VDD CMOSP W={2*Wp} L={L} 
+MP4 OUT B int4 VDD CMOSP W={2*Wp} L={L} 
+
+.tran 1p 40n
+.meas tran delay_AB TRIG v(A) VAL=0.9 RISE=1 TARG v(OUT) VAL=0.9 RISE=1
+.meas TRAN delay_AB_fall TRIG v(A) VAL=0.9 FALL=1 TARG v(OUT) VAL=0.9 FALL=1
+
+.control
+run
+set xbrushwidth=2
+plot V(A) V(B)+2 V(OUT)+4
+.endc
+.end

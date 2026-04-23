@@ -1,0 +1,58 @@
+* SPICE3 file created from nand.ext - technology: scmos
+.include "TSMC_180nm.txt"
+.param LAMBDA=0.09u
+.param Wn=10*LAMBDA
+.param L=2*LAMBDA
+.param Wp=2*Wn
+.global gnd
+.option scale=0.09u
+* Define power supplies
+VDD vdd 0 DC 1.8
+
+VA a 0 PULSE(0 1.8 0 1n 1n 5n 10n)
+VB b 0 PULSE(0 1.8 2n 1n 1n 10n 20n)
+VAbar a_ 0 PULSE(0 1.8 5n 1n 1n 5n 10n)
+VBbar b_ 0 PULSE(0 1.8 12n 1n 1n 10n 20n)
+
+* SPICE3 file created from temp.ext - technology: scmos
+
+.option scale=0.09u
+
+M1000 xor a a_567_29# gnd CMOSN w=20 l=2
++  ad=140 pd=54 as=340 ps=154
+M1001 gnd a_ anda gnd CMOSN w=20 l=2
++  ad=320 pd=152 as=140 ps=54
+M1002 a_592_61# a_ xor w_561_55# CMOSP w=20 l=2
++  ad=120 pd=52 as=140 ps=54
+M1003 anda b_ gnd gnd CMOSN w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1004 a_583_n9# b_ vdd w_570_n15# CMOSP w=20 l=2
++  ad=140 pd=54 as=300 ps=150
+M1005 gnd a_ a_567_29# gnd CMOSN w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1006 xor b_ a_574_61# w_561_55# CMOSP w=20 l=2
++  ad=0 pd=0 as=140 ps=54
+M1007 vdd b a_592_61# w_561_55# CMOSP w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1008 a_567_29# b gnd gnd CMOSN w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1009 a_567_29# b_ xor gnd CMOSN w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1010 anda a_ a_583_n9# w_570_n15# CMOSP w=20 l=2
++  ad=100 pd=50 as=0 ps=0
+M1011 a_574_61# a vdd w_561_55# CMOSP w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+C0 gnd gnd 1.35fF
+C1 w_570_n15# gnd 1.06fF
+C2 w_561_55# gnd 1.61fF
+
+* Simulation control
+.tran 0.1n 50n
+
+* Output probes
+.control
+run
+plot v(a) v(b) v(anda)
+plot v(xor)
+.endc
+.end

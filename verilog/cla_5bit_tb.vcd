@@ -1,0 +1,85 @@
+$date
+	Sun Nov 30 08:15:45 2025
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1ps
+$end
+$scope module tb_cla_5bit $end
+$var wire 5 ! Sum [4:0] $end
+$var wire 1 " Cout $end
+$var reg 5 # A [4:0] $end
+$var reg 5 $ B [4:0] $end
+$var reg 1 % Cin $end
+$scope module uut $end
+$var wire 5 & A [4:0] $end
+$var wire 5 ' B [4:0] $end
+$var wire 1 % Cin $end
+$var wire 1 " Cout $end
+$var wire 5 ( G [4:0] $end
+$var wire 5 ) P [4:0] $end
+$var wire 5 * Sum [4:0] $end
+$var wire 4 + C [4:1] $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+$comment Show the parameter values. $end
+$dumpall
+$end
+#0
+$dumpvars
+b0 +
+b0 *
+b0 )
+b0 (
+b0 '
+b0 &
+0%
+b0 $
+b0 #
+0"
+b0 !
+$end
+#10000
+b11110 !
+b11110 *
+b1111 +
+1"
+b11111 (
+b11111 $
+b11111 '
+b11111 #
+b11111 &
+#20000
+b0 !
+b0 *
+b0 (
+b11111 )
+1%
+b1111 $
+b1111 '
+b10000 #
+b10000 &
+#30000
+0"
+b0 +
+b11111 !
+b11111 *
+0%
+b10101 $
+b10101 '
+b1010 #
+b1010 &
+#40000
+b0 +
+b1 !
+b1 *
+b0 )
+1%
+b0 $
+b0 '
+b0 #
+b0 &
+#50000

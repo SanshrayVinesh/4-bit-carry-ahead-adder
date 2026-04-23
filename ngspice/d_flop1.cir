@@ -1,0 +1,71 @@
+* D flip-flop hold time characterization (TSMC 180nm)
+
+.include "TSMC_180nm.txt"
+.param LAMBDA=0.09u
+.param Wn=10*LAMBDA
+.param L=2*LAMBDA
+.param Wp=2*Wn
+.global gnd
+
+* PARAMETERS
+.param TH_D = 11n     ; time when D falls (you will sweep this)
+
+* SUPPLIES
+VDD  VDD gnd 1.8
+
+* INPUT DATA: D high from 0 to TH_D, then low
+VD   D   gnd PULSE(0 1.8 0n 1p 1p {TH_D} 12n)
+
+* CLOCK: rises at 1 ns
+VCLK clk gnd PULSE(0 1.8 1n 1p 1p 10n 20n)
+
+* INVERTERS FOR COMPLEMENTED SIGNALS
+XDinv D   D   Dbar VDD gnd NAND2
+XCinv clk clk cbar VDD gnd NAND2
+
+* MASTER LATCH
+XU1 D    Cbar o1   VDD gnd NAND2
+XD1 Dbar Cbar o2   VDD gnd NAND2
+XU2 o1   Q1bar Q1  VDD gnd NAND2
+XD2 o2   Q1   Q1bar VDD gnd NAND2
+
+* SLAVE LATCH
+XU3 Q1    clk  o3  VDD gnd NAND2
+XD3 Q1bar clk  o4  VDD gnd NAND2
+XU4 o3    Q2bar Q2 VDD gnd NAND2
+XD4 o4    Q2   Q2bar VDD gnd NAND2
+
+.tran 1p 15n
+
+.control
+run
+
+* clock-to-Q delay (first rising edge)
+.meas tran t_clk_q2 TRIG V(clk) VAL=0.9 RISE=1 TARG V(Q2)  VAL=0.9 RISE=1
+
+* D falling time
+.meas tran t_d_fall TRIG V(D)   VAL=0.9 FALL=1 TARG V(D)   VAL=0.9 FALL=1
+
+* Effective hold time (clock edge at 1 ns)
+*.meas tran t_hold PARAM='(t_d_fall - 1n)'
+
+plot V(D)+2 V(clk) V(Q2)+4
+
+.endc
+
+
+* NAND2 gate subcircuit (same as above)
+.subckt NAND2 A B OUT VDD gnd
+.param LAMBDA=0.09u
+.param Wn=10*LAMBDA
+.param L=2*LAMBDA
+.param Wp=2*Wn
+
+MN_A OUT A AB  gnd CMOSN W={2*Wn} L={L}
+MN_B AB  B gnd gnd CMOSN W={2*Wn} L={L}
+MP_A OUT A VDD VDD CMOSP W={Wp}   L={L}
+MP_B OUT B VDD VDD CMOSP W={Wp}   L={L}
+
+.ends NAND2
+
+.end

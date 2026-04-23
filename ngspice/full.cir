@@ -1,0 +1,98 @@
+* PRE-LAYOUT 5-bit CLA - STEP 1: INPUT FFs + P/G (FIXED CMOSN/CMOSP)
+.include "TSMC_180nm.txt"
+.param LAMBDA=0.09u
+.param Wn=1.8u    ; Fixed explicit values
+.param L=0.18u
+.param Wp=3.6u
+.global gnd VDD
+.option scale=0.09u
+
+* SWEEPABLE PARAMETERS
+.param Tcycle=20n
+.param Tsu=1n
+
+* Power supply
+VDD VDD gnd DC 1.8
+
+* COMMON CLOCK
+VCLK clk gnd PULSE(0 1.8 0n 0.1n 0.1n {0.5*Tcycle} {Tcycle})
+
+* WORST-CASE INPUTS: ALL 1s → ALL 0s
+Va0 ain0 gnd PULSE(1.8 0 0n 0.1n 0.1n {Tcycle-Tsu} {2*Tcycle})
+Va1 ain1 gnd PULSE(1.8 0 0n 0.1n 0.1n {Tcycle-Tsu} {2*Tcycle})
+Va2 ain2 gnd PULSE(1.8 0 0n 0.1n 0.1n {Tcycle-Tsu} {2*Tcycle})
+Va3 ain3 gnd PULSE(1.8 0 0n 0.1n 0.1n {Tcycle-Tsu} {2*Tcycle})
+Va4 ain4 gnd PULSE(1.8 0 0n 0.1n 0.1n {Tcycle-Tsu} {2*Tcycle})
+
+Vb0 bin0 gnd PULSE(1.8 0 0n 0.1n 0.1n {Tcycle-Tsu} {2*Tcycle})
+Vb1 bin1 gnd PULSE(1.8 0 0n 0.1n 0.1n {Tcycle-Tsu} {2*Tcycle})
+Vb2 bin2 gnd PULSE(1.8 0 0n 0.1n 0.1n {Tcycle-Tsu} {2*Tcycle})
+Vb3 bin3 gnd PULSE(1.8 0 0n 0.1n 0.1n {Tcycle-Tsu} {2*Tcycle})
+Vb4 bin4 gnd PULSE(1.8 0 0n 0.1n 0.1n {Tcycle-Tsu} {2*Tcycle})
+
+.tran 0.1n {4*Tcycle}
+
+* INPUT FLIP-FLOPS ONLY (5 A + 5 B)
+Xdffa0 ain0 clk a0_reg VDD gnd DFF
+Xdffa1 ain1 clk a1_reg VDD gnd DFF
+Xdffa2 ain2 clk a2_reg VDD gnd DFF
+Xdffa3 ain3 clk a3_reg VDD gnd DFF
+Xdffa4 ain4 clk a4_reg VDD gnd DFF
+
+Xdfbb0 bin0 clk b0_reg VDD gnd DFF
+Xdfbb1 bin1 clk b1_reg VDD gnd DFF
+Xdfbb2 bin2 clk b2_reg VDD gnd DFF
+Xdfbb3 bin3 clk b3_reg VDD gnd DFF
+Xdfbb4 bin4 clk b4_reg VDD gnd DFF
+
+* =======================================
+* SUBCIRCUITS - NO PARAMETER EXPANSION
+* =======================================
+.subckt NAND2 A B OUT VDD gnd
+MN_A OUT A AB gnd CMOSN W=1.8u L=0.18u
+MN_B AB B gnd gnd CMOSN W=1.8u L=0.18u
+MP_A OUT A VDD VDD CMOSP W=3.6u L=0.18u
+MP_B OUT B VDD VDD CMOSP W=3.6u L=0.18u
+.ends NAND2
+
+.subckt INV A OUT VDD gnd
+XI_N A A OUT VDD gnd NAND2
+.ends INV
+
+.subckt AND2 A B OUT VDD gnd
+XN A B nand_out VDD gnd NAND2
+XI nand_out OUT VDD gnd INV
+.ends AND2
+
+.subckt XOR2 A B OUT VDD gnd
+XNinvA A Abar VDD gnd INV
+XNinvB B Bbar VDD gnd INV
+MN1 int1 B gnd gnd CMOSN W=1.8u L=0.18u
+MN2 int2 Bbar gnd gnd CMOSN W=1.8u L=0.18u
+MN3 OUT A int1 gnd CMOSN W=1.8u L=0.18u
+MN4 OUT Abar int2 gnd CMOSN W=1.8u L=0.18u
+MP1 int3 A VDD VDD CMOSP W=3.6u L=0.18u
+MP2 int4 Abar VDD VDD CMOSP W=3.6u L=0.18u
+MP3 OUT Bbar int3 VDD CMOSP W=3.6u L=0.18u
+MP4 OUT B int4 VDD CMOSP W=3.6u L=0.18u
+.ends XOR2
+
+.subckt DFF D CLK Q VDD gnd
+XDinv D Dbar VDD gnd INV
+XCinv CLK CLKbar VDD gnd INV
+XU1 D CLKbar o1 VDD gnd NAND2
+XD1 Dbar CLKbar o2 VDD gnd NAND2
+XU2 o1 q1bar q1 VDD gnd NAND2
+XD2 o2 q1 q1bar VDD gnd NAND2
+XU3 q1 CLK o3 VDD gnd NAND2
+XD3 q1bar CLK o4 VDD gnd NAND2
+XU4 o3 Qbar Q VDD gnd NAND2
+XD4 o4 Q Qbar VDD gnd NAND2
+.ends DFF
+
+.control
+run
+plot v(clk) v(ain0)+2 v(a0_reg)+4 v(bin0)+6 v(b0_reg)+8
+.endc
+
+.end

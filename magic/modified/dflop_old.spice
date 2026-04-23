@@ -1,0 +1,120 @@
+* SPICE3 file created from dflop.ext - technology: scmos
+.include "TSMC_180nm.txt"
+.param LAMBDA=0.09u
+.param Wn=10*LAMBDA
+.param L=2*LAMBDA
+.param Wp=2*Wn
+.global gnd
+.option scale=0.09u
+* Define power supplies
+VDD vdd 0 DC 1.8
+
+* Clock signal - 10ns period, 50% duty cycle
+VCLK clk 0 PULSE(0 1.8 0 1n 1n 10n 20n)
+
+* Data input signal - changes every 20ns to test latch
+VD d 0 PULSE(0 1.8 2n 1n 1n 20n 40n)
+
+* SPICE3 file created from dflop.ext - technology: scmos
+
+.option scale=0.09u
+
+M1000 a_131_n35# a_80_n38# gnd gnd CMOSN w=20 l=2
++  ad=120 pd=52 as=800 ps=400
+M1001 q_ a_185_n35# vdd w_257_n48# CMOSP w=20 l=2
++  ad=120 pd=52 as=1600 ps=800
+M1002 a_80_n38# a_15_13# vdd w_93_0# CMOSP w=20 l=2
++  ad=120 pd=52 as=0 ps=0
+M1003 a_217_13# clk a_185_13# gnd CMOSN w=20 l=2
++  ad=120 pd=52 as=100 ps=50
+M1004 a_47_n35# a_n30_n65# gnd gnd CMOSN w=20 l=2
++  ad=120 pd=52 as=0 ps=0
+M1005 a_15_n35# a_n30_n65# vdd w_9_n48# CMOSP w=20 l=2
++  ad=120 pd=52 as=0 ps=0
+M1006 a_185_n35# clk vdd w_179_n48# CMOSP w=20 l=2
++  ad=120 pd=52 as=0 ps=0
+M1007 gnd a_185_13# a_295_13# gnd CMOSN w=20 l=2
++  ad=0 pd=0 as=120 ps=52
+M1008 a_47_13# a_n30_n65# a_15_13# gnd CMOSN w=20 l=2
++  ad=120 pd=52 as=100 ps=50
+M1009 vdd a_185_13# q w_257_0# CMOSP w=20 l=2
++  ad=0 pd=0 as=120 ps=52
+M1010 a_n30_n65# clk a_n37_n65# w_n43_n71# CMOSP w=20 l=2
++  ad=100 pd=50 as=100 ps=50
+M1011 gnd a_80_18# a_131_13# gnd CMOSN w=20 l=2
++  ad=0 pd=0 as=120 ps=52
+M1012 a_15_13# a_n30_n65# vdd w_9_0# CMOSP w=20 l=2
++  ad=120 pd=52 as=0 ps=0
+M1013 vdd a_15_n35# a_80_18# w_93_n48# CMOSP w=20 l=2
++  ad=0 pd=0 as=120 ps=52
+M1014 vdd a_80_n38# a_185_13# w_179_0# CMOSP w=20 l=2
++  ad=0 pd=0 as=120 ps=52
+M1015 a_185_n35# a_80_18# a_217_n35# gnd CMOSN w=20 l=2
++  ad=100 pd=50 as=120 ps=52
+M1016 vdd a_80_18# a_80_n38# w_93_0# CMOSP w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1017 gnd a_80_n38# a_217_13# gnd CMOSN w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1018 q_ q a_295_n35# gnd CMOSN w=20 l=2
++  ad=100 pd=50 as=120 ps=52
+M1019 a_295_13# q_ q gnd CMOSN w=20 l=2
++  ad=0 pd=0 as=100 ps=50
+M1020 a_80_18# a_15_n35# a_131_n35# gnd CMOSN w=20 l=2
++  ad=100 pd=50 as=0 ps=0
+M1021 a_80_18# a_80_n38# vdd w_93_n48# CMOSP w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1022 vdd q q_ w_257_n48# CMOSP w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1023 a_n30_5# d a_n37_5# gnd CMOSN w=10 l=2
++  ad=50 pd=30 as=50 ps=30
+M1024 q q_ vdd w_257_0# CMOSP w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1025 a_15_n35# a_n30_5# a_47_n35# gnd CMOSN w=20 l=2
++  ad=100 pd=50 as=0 ps=0
+M1026 a_131_13# a_15_13# a_80_n38# gnd CMOSN w=20 l=2
++  ad=0 pd=0 as=100 ps=50
+M1027 a_n30_n65# clk a_n37_n31# gnd CMOSN w=10 l=2
++  ad=50 pd=30 as=50 ps=30
+M1028 gnd d a_47_13# gnd CMOSN w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1029 a_217_n35# clk gnd gnd CMOSN w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1030 vdd a_n30_5# a_15_n35# w_9_n48# CMOSP w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1031 vdd a_80_18# a_185_n35# w_179_n48# CMOSP w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1032 a_n30_5# d a_n37_29# w_n43_23# CMOSP w=20 l=2
++  ad=100 pd=50 as=100 ps=50
+M1033 vdd d a_15_13# w_9_0# CMOSP w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1034 a_185_13# clk vdd w_179_0# CMOSP w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1035 a_295_n35# a_185_n35# gnd gnd CMOSN w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+C0 a_80_n38# vdd 1.09fF
+C1 vdd clk 2.91fF
+C2 vdd gnd 6.57fF
+C3 clk gnd 1.44fF
+C4 a_80_n38# gnd 2.33fF
+C5 a_80_18# gnd 1.64fF
+C6 gnd gnd 2.80fF
+C7 vdd gnd 9.79fF
+C8 w_257_n48# gnd 1.03fF
+C9 w_179_n48# gnd 1.03fF
+C10 w_93_n48# gnd 1.03fF
+C11 w_9_n48# gnd 1.03fF
+C12 w_257_0# gnd 1.03fF
+C13 w_179_0# gnd 1.03fF
+C14 w_93_0# gnd 1.03fF
+C15 w_9_0# gnd 1.03fF
+
+* Simulation control
+.tran 0.1n 80n
+
+* Output probes
+.control
+run
+plot v(q) v(d) v(clk)
+.endc
+
+.end
